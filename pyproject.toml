@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "repo-xray-scan"
+version = "0.1.0"
+description = "X-ray a local git repo: hotspots, churn, ownership, bus factor, risky files, hidden coupling, dependency graph"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [{ name = "Manas Jena" }]
+keywords = ["git", "code-health", "hotspots", "bus-factor", "cli", "static-analysis"]
+classifiers = [
+  "Environment :: Console",
+  "Programming Language :: Python :: 3",
+  "Topic :: Software Development :: Quality Assurance",
+]
+dependencies = []
+
+[project.scripts]
+repo-xray = "repo_xray.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/jenam977-dot/repo-xray"
+
+[tool.setuptools.packages.find]
+where = ["src"]

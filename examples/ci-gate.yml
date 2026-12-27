@@ -1,0 +1,18 @@
+# Drop into .github/workflows/ to gate PRs on repo health.
+# fetch-depth: 0 is required — X-Ray reads git history.
+name: Repo health
+on: [pull_request]
+jobs:
+  xray:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install repo-xray-scan
+      - run: repo-xray . --since "12 months ago" --format markdown -o xray.md
+      - run: cat xray.md >> "$GITHUB_STEP_SUMMARY"
+      - run: repo-xray . --fail-on-risk 85 --min-health 50
