@@ -42,27 +42,36 @@ repo-xray . --min-health 60              # CI gate on health score
 
 Exit codes: `0` ok · `1` gate tripped · `2` not a git repo / git error.
 
-Example (abridged):
+Example output (small demo repo with a tracked `.env` and an import cycle):
 
-```
-REPO X-RAY  demo  (master@5772945)
-health 38.5/100 (F)  files 4  lines 19  commits 5  authors 1  bus factor 1  silos 2  cycles 1
+```text
+REPO X-RAY  xray-demo  (main@2def1e2)
+health 42.0/100 (D)  files 3  lines 11  commits 5  authors 1  bus factor 1  silos 1  cycles 1
 
 HOTSPOTS  (churn x complexity x recency)
-  ███████████░░░░░░░  61.1  pkg/core.py  churn=10 commits=5 lines=10
+  ████░░░░░░░░░░░░░░  23.0  pkg/core.py  churn=7 commits=5 lines=7
+  █░░░░░░░░░░░░░░░░░   6.8  pkg/util.py  churn=3 commits=1 lines=3
+  █░░░░░░░░░░░░░░░░░   3.8  .env  churn=1 commits=1 lines=1
 
 RISKY FILES
-  risk  73.1  pkg/core.py
-      - hotspot 61.1: churn 10 in 5 commits, complexity 50.0
-      - bus factor 1 (Alice owns 100%)
-  risk  48.0  .env
+  risk  43.8  .env
       - secret-like file tracked in git
+  risk  35.0  pkg/core.py
+      - bus factor 1 (Alice owns 100%)
 
-HIDDEN COUPLING
-  jaccard 1.00  x5  pkg/core.py  <->  pkg/util.py
+OWNERSHIP / BUS FACTOR
+  bf=1  Alice 100%  (1 authors)  pkg/core.py
+
+HIDDEN COUPLING  (files that always change together)
+  none above threshold
 
 DEPENDENCY GRAPH  2 nodes, 2 edges, 1 cycles
+  depended on by   1  pkg/util.py
+  depended on by   1  pkg/core.py
   CYCLE: pkg/core.py -> pkg/util.py -> pkg/core.py
+
+AUTHORS
+      5 (100%)  Alice  last active 356d ago
 ```
 
 ## How scores work (no black box)
@@ -88,6 +97,20 @@ DEPENDENCY GRAPH  2 nodes, 2 edges, 1 cycles
 ## Requirements
 
 Python ≥ 3.10, `git` on PATH. No third-party packages.
+
+## Contributing
+
+Issues and pull requests are welcome. Please include a minimal reproduction
+(input file or scenario) for bugs, and a failing test for behaviour changes.
+
+```bash
+pip install -e . pytest
+python -m pytest -q
+```
+
+Keep changes small and deterministic: no network calls in tests, no new
+runtime dependencies without discussion, and never print secret values in
+reports or test output.
 
 ## License
 
